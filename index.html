@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GBG review card — clinic normalisation demo</title>
+    <style>
+      :root {
+        --bg: #f4f1ea;
+        --ink: #1c1914;
+        --muted: #5c574e;
+        --line: #d8d2c6;
+        --paper: #fffdf8;
+        --ok: #1f5c45;
+        --warn: #8a4b12;
+        --gap: #7a2430;
+        --accent: #2a4a6b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font: 16px/1.5 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      }
+      header,
+      main,
+      footer {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      header {
+        padding-top: 2.5rem;
+        padding-bottom: 1.25rem;
+      }
+      .kicker {
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 0.5rem;
+      }
+      h1 {
+        font-size: 1.85rem;
+        font-weight: 600;
+        line-height: 1.2;
+        margin: 0 0 0.75rem;
+      }
+      .lede {
+        color: var(--muted);
+        margin: 0;
+      }
+      .note {
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        font-size: 0.82rem;
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+        margin-top: 1.25rem;
+        padding-top: 0.85rem;
+      }
+      label {
+        display: block;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin: 1.25rem 0 0.4rem;
+      }
+      textarea {
+        width: 100%;
+        min-height: 9rem;
+        padding: 0.85rem 0.9rem;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        color: var(--ink);
+        font: 15px/1.45 ui-sans-serif, system-ui, sans-serif;
+        resize: vertical;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0.75rem 0 1rem;
+      }
+      button {
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        font-size: 0.85rem;
+        border: 1px solid var(--ink);
+        background: var(--ink);
+        color: var(--paper);
+        padding: 0.45rem 0.8rem;
+        cursor: pointer;
+      }
+      button.ghost {
+        background: transparent;
+        color: var(--ink);
+      }
+      #card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        padding: 1.15rem 1.2rem 1.3rem;
+        margin: 1.25rem 0 2.5rem;
+      }
+      #card h2 {
+        font-size: 1.05rem;
+        margin: 0 0 0.85rem;
+      }
+      dl {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 8.5rem 1fr;
+        gap: 0.35rem 0.75rem;
+        font-size: 0.95rem;
+      }
+      dt {
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding-top: 0.2rem;
+      }
+      dd {
+        margin: 0;
+      }
+      ul.flags {
+        margin: 0.9rem 0 0;
+        padding: 0;
+        list-style: none;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        font-size: 0.88rem;
+      }
+      ul.flags li {
+        padding: 0.28rem 0;
+        border-top: 1px solid var(--line);
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .warn {
+        color: var(--warn);
+      }
+      .gap {
+        color: var(--gap);
+      }
+      footer {
+        padding-bottom: 2.5rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      a {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <p class="kicker">Gangnam Beauty Guide · assessment slice</p>
+      <h1>Review syndication card</h1>
+      <p class="lede">
+        One small piece of the hard problem: take a messy Korean or English
+        clinic mention, map it to a canonical clinic, tag the procedure, and
+        list trust gaps (surgeon, procedure, price, before/after). Not a
+        directory. Not medical advice.
+      </p>
+      <p class="note">
+        Built for the GBG hiring exercise. Clinic names are from public
+        Gangnam Beauty Guide listings. This page is not affiliated with the
+        live site and does not recommend surgery.
+      </p>
+    </header>
+    <main>
+      <label for="source">Review or clinic mention</label>
+      <textarea
+        id="source"
+        spellcheck="false"
+        placeholder="Paste a Naver-cafe snippet, a Google review, or a clinic name…"
+      ></textarea>
+      <div class="row">
+        <button type="button" id="run">Build card</button>
+        <button type="button" class="ghost" data-sample="0">
+          Sample: Korean rhinoplasty
+        </button>
+        <button type="button" class="ghost" data-sample="1">
+          Sample: English, no surgeon
+        </button>
+        <button type="button" class="ghost" data-sample="2">
+          Sample: alias + duplicate
+        </button>
+      </div>
+      <section id="card" hidden>
+        <h2>Normalised record</h2>
+        <dl id="fields"></dl>
+        <ul class="flags" id="flags"></ul>
+      </section>
+    </main>
+    <footer>
+      Source is a single
+      <code>index.html</code> file.
+      <a href="https://gangnambeautyguide.com">gangnambeautyguide.com</a>
+    </footer>
+    <script>
+      const CLINICS = [
+        {
+          id: "honesty-ps",
+          canonical: "Honesty Plastic Surgery",
+          hangul: "아너스티성형외과",
+          aliases: [
+            "honesty plastic surgery",
+            "honesty ps",
+            "honesty",
+            "아너스티성형외과",
+            "아너스티 성형외과",
+            "아너스티",
+            "honestydm",
+            "honestyprs",
+          ],
+          gbg: "https://gangnambeautyguide.com/en/clinics/honesty-ps/",
+        },
+        {
+          id: "da-ps",
+          canonical: "DA Plastic Surgery",
+          hangul: "디에이성형외과",
+          aliases: [
+            "da plastic surgery",
+            "da ps",
+            "디에이성형외과",
+            "디에이 성형외과",
+            "da성형",
+          ],
+          gbg: "https://gangnambeautyguide.com",
+        },
+        {
+          id: "note-ps",
+          canonical: "Note Plastic Surgery",
+          hangul: "노트성형외과",
+          aliases: [
+            "note plastic surgery",
+            "노트성형외과",
+            "노트 성형외과",
+          ],
+          gbg: "https://gangnambeautyguide.com",
+        },
+        {
+          id: "sketch-ps",
+          canonical: "Sketch Plastic Surgery",
+          hangul: "스케치성형외과",
+          aliases: [
+            "sketch plastic surgery",
+            "스케치성형외과",
+            "스케치 성형외과",
+          ],
+          gbg: "https://gangnambeautyguide.com",
+        },
+        {
+          id: "noselab",
+          canonical: "Noselab Clinic",
+          hangul: "노즈랩",
+          aliases: ["noselab", "noselab clinic", "노즈랩", "노즈랩의원"],
+          gbg: "https://gangnambeautyguide.com",
+        },
+        {
+          id: "bondi-ps",
+          canonical: "Bondi Plastic Surgery",
+          hangul: "본디성형외과",
+          aliases: [
+            "bondi plastic surgery",
+            "본디성형외과",
+            "본디 성형외과",
+          ],
+          gbg: "https://gangnambeautyguide.com",
+        },
+        {
+          id: "kokolines",
+          canonical: "Kokoline Clinic",
+          hangul: "코코라인의원",
+          aliases: ["kocoline", "kokoline", "코코라인"],
+          gbg: "https://gangnambeautyguide.com",
+        },
+        {
+          id: "shimmian",
+          canonical: "Shimmian Clinic",
+          hangul: "신미안의원",
+          aliases: ["shimmian", "신미안"],
+          gbg: "https://gangnambeautyguide.com",
+        },
+      ];
+
+      const PROCEDURES = [
+        {
+          id: "rhinoplasty",
+          label: "Rhinoplasty",
+          terms: ["rhinoplasty", "nose job", "코성형", "코수술", "콧대"],
+        },
+        {
+          id: "revision-rhinoplasty",
+          label: "Revision rhinoplasty",
+          terms: [
+            "revision rhinoplasty",
+            "revision nose",
+            "코재수술",
+            "재수술 코",
+          ],
+        },
+        {
+          id: "des",
+          label: "Double eyelid / DES",
+          terms: [
+            "double eyelid",
+            "blepharoplasty",
+            "des",
+            "쌍꺼풀",
+            "눈성형",
+            "눈재수술",
+          ],
+        },
+        {
+          id: "contour",
+          label: "Facial contouring",
+          terms: ["facial contouring", "v-line", "윤곽", "광대", "사각턱"],
+        },
+        {
+          id: "botox",
+          label: "Botox",
+          terms: ["botox", "보톡스"],
+        },
+        {
+          id: "filler",
+          label: "Filler",
+          terms: ["filler", "필러"],
+        },
+        {
+          id: "lifting",
+          label: "Lifting / laser",
+          terms: ["lifting", "laser", "리프팅", "레이저"],
+        },
+      ];
+
+      const SAMPLES = [
+        {
+          text: "강남 아너스티에서 코재수술 받았어요. 정동우 원장님이 상담부터 수술까지 직접 보셨고, 전후 사진도 보여주셨습니다. 비용은 상담 때 들었어요.",
+        },
+        {
+          text: "Went to a Gangnam clinic for double eyelid. Staff spoke English. Results look natural. Would go again. No idea which doctor operated.",
+        },
+        {
+          text: "Honesty PS / 아너스티 성형외과 최고!! 코성형 강추 강추 강추 강남 성형 1등 병원 리뷰 이벤트 참여합니다",
+        },
+      ];
+
+      const FINGERPRINTS = SAMPLES.map((s) => fingerprint(s.text));
+
+      function fingerprint(text) {
+        return text
+          .toLowerCase()
+          .replace(/\s+/g, " ")
+          .replace(/[!?.,]/g, "")
+          .slice(0, 80);
+      }
+
+      function hasHangul(text) {
+        return /[\uAC00-\uD7A3]/.test(text);
+      }
+
+      function matchClinic(text) {
+        const hay = text.toLowerCase();
+        let best = null;
+        let aliasHits = 0;
+        for (const clinic of CLINICS) {
+          let hits = 0;
+          for (const alias of clinic.aliases) {
+            if (hay.includes(alias.toLowerCase()) || text.includes(alias)) {
+              hits += alias.length;
+            }
+          }
+          if (hits > aliasHits) {
+            aliasHits = hits;
+            best = clinic;
+          }
+        }
+        return best;
+      }
+
+      function matchProcedures(text) {
+        const hay = text.toLowerCase();
+        const found = [];
+        for (const p of PROCEDURES) {
+          if (p.terms.some((t) => hay.includes(t) || text.includes(t))) {
+            found.push(p.label);
+          }
+        }
+        return found;
+      }
+
+      function hasSurgeon(text) {
+        return (
+          /원장|의사|전문의/.test(text) ||
+          /\bdr\.?\s/i.test(text) ||
+          /정동우/.test(text) ||
+          /\bsurgeon\b/i.test(text)
+        );
+      }
+
+      function hasPrice(text) {
+        return /만원|원\b|₩|\$\s*\d|usd|krw|\d+\s*만/i.test(text);
+      }
+
+      function hasBeforeAfter(text) {
+        return /전후|수술 전|수술 후|before\s*\/?\s*after|before and after/i.test(
+          text
+        );
+      }
+
+      function translateHint(text) {
+        if (!hasHangul(text)) return "English source — no translation step";
+        const clinic = matchClinic(text);
+        const procs = matchProcedures(text);
+        const bits = [];
+        if (clinic) bits.push("clinic → " + clinic.canonical);
+        if (procs.length) bits.push("procedure → " + procs.join(", "));
+        if (hasSurgeon(text)) bits.push("surgeon mentioned");
+        bits.push("Korean source");
+        return bits.join(" · ");
+      }
+
+      function analyse(text) {
+        const raw = text.trim();
+        const clinic = matchClinic(raw);
+        const procedures = matchProcedures(raw);
+        const surgeon = hasSurgeon(raw);
+        const price = hasPrice(raw);
+        const ba = hasBeforeAfter(raw);
+        const fp = fingerprint(raw);
+        const dup = FINGERPRINTS.some(
+          (f) => f === fp || (fp.length > 20 && f.includes(fp.slice(0, 40)))
+        );
+        const flags = [];
+        if (clinic) {
+          flags.push({
+            cls: "ok",
+            t: "Clinic normalised to “" + clinic.canonical + "”",
+          });
+        } else {
+          flags.push({
+            cls: "gap",
+            t: "Clinic not in alias table — this is the scale problem (Naver spellings, abbreviations, English marketing names)",
+          });
+        }
+        if (procedures.length) {
+          flags.push({ cls: "ok", t: "Procedure tagged" });
+        } else {
+          flags.push({
+            cls: "gap",
+            t: "No procedure named — weak for comparison",
+          });
+        }
+        if (surgeon) {
+          flags.push({
+            cls: "ok",
+            t: "Surgeon / 원장 mentioned (trust signal)",
+          });
+        } else {
+          flags.push({
+            cls: "warn",
+            t: "No surgeon — cannot verify who operated",
+          });
+        }
+        if (price) flags.push({ cls: "ok", t: "Price token found" });
+        else flags.push({ cls: "warn", t: "No price — locals often omit this in public posts" });
+        if (ba) flags.push({ cls: "ok", t: "Before/after referenced" });
+        else flags.push({ cls: "warn", t: "No before/after" });
+        if (dup) {
+          flags.push({
+            cls: "gap",
+            t: "Looks like a repeated promo snippet — de-dupe candidate",
+          });
+        }
+        return {
+          language: hasHangul(raw) ? "Korean" : "English",
+          clinic: clinic ? clinic.canonical : "Unresolved",
+          hangul: clinic ? clinic.hangul : "—",
+          procedures: procedures.length ? procedures.join(", ") : "Unresolved",
+          translation: translateHint(raw),
+          flags,
+        };
+      }
+
+      const source = document.getElementById("source");
+      const card = document.getElementById("card");
+      const fields = document.getElementById("fields");
+      const flags = document.getElementById("flags");
+
+      function render() {
+        const result = analyse(source.value);
+        fields.innerHTML = [
+          ["Language", result.language],
+          ["Canonical clinic", result.clinic],
+          ["Hangul name", result.hangul],
+          ["Procedure", result.procedures],
+          ["Pipeline hint", result.translation],
+        ]
+          .map(
+            ([k, v]) =>
+              "<dt>" +
+              k +
+              "</dt><dd>" +
+              String(v).replace(/</g, "&lt;") +
+              "</dd>"
+          )
+          .join("");
+        flags.innerHTML = result.flags
+          .map((f) => '<li class="' + f.cls + '">' + f.t + "</li>")
+          .join("");
+        card.hidden = false;
+      }
+
+      document.getElementById("run").addEventListener("click", render);
+      document.querySelectorAll("[data-sample]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          source.value = SAMPLES[Number(btn.dataset.sample)].text;
+          render();
+        });
+      });
+    </script>
+  </body>
+</html>
